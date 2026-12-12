@@ -1,0 +1,63 @@
+{% extends "parks/base.html" %}
+{% block title %}{{ park.name }}{% endblock %}
+{% block heading %}{{ park.name }}{% endblock %}
+
+{% block content %}
+<p>
+  <a class="button" href="{% url 'park_update' park.pk %}">Edit park</a>
+  <a href="{% url 'park_list' %}">Back to all parks</a>
+</p>
+
+<h2>Basic information</h2>
+<table>
+  <tr><th>Park code</th><td>{{ park.park_id }}</td></tr>
+  <tr><th>Established</th><td>{{ park.established|date:"Y-m-d"|default:"not listed" }}</td></tr>
+  <tr><th>Entrance fee</th><td>{% if park.entrance_fee is not None %}${{ park.entrance_fee }}{% else %}not listed{% endif %}</td></tr>
+  <tr><th>Size</th><td>{% if park.size is not None %}{{ park.size }} acres{% else %}not listed{% endif %}</td></tr>
+  <tr>
+    <th>States</th>
+    <td>{% for s in park.states.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</td>
+  </tr>
+</table>
+
+<h2>Facilities</h2>
+<table>
+  <thead><tr><th>Type</th><th>Name</th><th>Hours</th></tr></thead>
+  <tbody>
+    {% for f in park.facilities.all %}
+    <tr><td>{{ f.facility_type }}</td><td>{{ f.name }}</td><td>{{ f.hours|default:"not listed" }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">No facilities recorded.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Lodging</h2>
+<table>
+  <thead><tr><th>Type</th><th>Name</th></tr></thead>
+  <tbody>
+    {% for l in park.lodging.all %}
+    <tr><td>{{ l.lodging_type }}</td><td>{{ l.name }}</td></tr>
+    {% empty %}
+    <tr><td colspan="2">No lodging recorded.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Features</h2>
+<table>
+  <thead><tr><th>Feature type</th><th>Name</th></tr></thead>
+  <tbody>
+    {% for f in park.features.all %}
+    <tr><td>{{ f.feature_type }}</td><td>{{ f.name }}</td></tr>
+    {% empty %}
+    <tr><td colspan="2">No features recorded.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p><small>
+  Facilities, lodging, and features are edited in the
+  <a href="{% url 'admin:parks_park_change' park.pk %}">Django admin</a>.
+</small></p>
+{% endblock %}

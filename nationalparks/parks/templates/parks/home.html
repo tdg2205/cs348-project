@@ -1,0 +1,21 @@
+{% extends "parks/base.html" %}
+{% block title %}Home{% endblock %}
+{% block heading %}CS348 National Parks Database{% endblock %}
+
+{% block content %}
+<p>This web application is built with Python, Django, and SQLite.</p>
+
+{% if park_count == 0 %}
+  <div class="flash error">
+    The database has no parks yet. Run <code>python manage.py seed_parks</code> to load sample data.
+  </div>
+{% else %}
+  <p>{{ park_count }} parks are in the database.</p>
+{% endif %}
+
+<ul>
+  <li><a href="{% url 'park_list' %}">Requirement 1: insert, update, and delete parks</a></li>
+  <li><a href="{% url 'park_report' %}">Requirement 2: filter parks and display a report</a></li>
+  <li><a href="{% url 'admin:index' %}">Django admin (all tables)</a></li>
+</ul>
+{% endblock %}

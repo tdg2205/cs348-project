@@ -1,0 +1,41 @@
+{% extends "parks/base.html" %}
+{% block title %}Parks{% endblock %}
+{% block heading %}Requirement 1: manage parks{% endblock %}
+
+{% block content %}
+<p><a class="button" href="{% url 'park_create' %}">+ Add a park</a></p>
+
+<form method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by name or code">
+  <button type="submit">Search</button>
+  {% if q %}<a href="{% url 'park_list' %}">Clear</a>{% endif %}
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th><th>Park</th><th>Established</th><th>Entrance fee</th>
+      <th>Size (acres)</th><th>States</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for park in parks %}
+    <tr>
+      <td>{{ park.park_id }}</td>
+      <td><a href="{% url 'park_detail' park.pk %}">{{ park.name }}</a></td>
+      <td>{{ park.established|date:"Y-m-d"|default:"" }}</td>
+      <td>{% if park.entrance_fee is not None %}${{ park.entrance_fee }}{% endif %}</td>
+      <td>{{ park.size|default_if_none:"" }}</td>
+      <td>{% for s in park.states.all %}{{ s.abbrev }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td>
+        <a href="{% url 'park_detail' park.pk %}">View</a> |
+        <a href="{% url 'park_update' park.pk %}">Edit</a> |
+        <a href="{% url 'park_delete' park.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No parks found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

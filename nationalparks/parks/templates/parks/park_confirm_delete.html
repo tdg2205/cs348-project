@@ -1,0 +1,18 @@
+{% extends "parks/base.html" %}
+{% block title %}Delete {{ object.park_id }}{% endblock %}
+{% block heading %}Delete {{ object.name }}?{% endblock %}
+
+{% block content %}
+<p>Deleting this park also deletes these linked rows:</p>
+<ul>
+  {% for label, count in related_counts.items %}
+  <li>{{ count }} {{ label }}</li>
+  {% endfor %}
+</ul>
+
+<form method="post">
+  {% csrf_token %}
+  <button class="danger" type="submit">Yes, delete this park</button>
+  <a href="{% url 'park_list' %}">Cancel</a>
+</form>
+{% endblock %}

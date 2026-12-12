@@ -1,0 +1,22 @@
+{% extends "parks/base.html" %}
+{% block title %}{% if object %}Edit {{ object.park_id }}{% else %}Add a park{% endif %}{% endblock %}
+{% block heading %}{% if object %}Edit {{ object.name }}{% else %}Add a park{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+
+  {% for field in form %}
+  <div class="field">
+    {{ field.label_tag }}
+    {{ field }}
+    {% if field.help_text %}<br><small>{{ field.help_text }}</small>{% endif %}
+    {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+
+  <button type="submit">Save</button>
+  <a href="{% url 'park_list' %}">Cancel</a>
+</form>
+{% endblock %}

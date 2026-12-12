@@ -1,0 +1,82 @@
+{% extends "parks/base.html" %}
+{% block title %}Filter and report{% endblock %}
+{% block heading %}Requirement 2: filter parks and report{% endblock %}
+
+{% block content %}
+<form method="get">
+  {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
+
+  <fieldset>
+    <legend>Established between</legend>
+    {{ form.established_from.label_tag }} {{ form.established_from }}
+    {{ form.established_to.label_tag }} {{ form.established_to }}
+    {% for error in form.established_to.errors %}<div class="error">{{ error }}</div>{% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Entrance fee between</legend>
+    {{ form.min_fee.label_tag }} {{ form.min_fee }}
+    {{ form.max_fee.label_tag }} {{ form.max_fee }}
+    {% for error in form.max_fee.errors %}<div class="error">{{ error }}</div>{% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Size between (acres)</legend>
+    {{ form.min_size.label_tag }} {{ form.min_size }}
+    {{ form.max_size.label_tag }} {{ form.max_size }}
+    {% for error in form.max_size.errors %}<div class="error">{{ error }}</div>{% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>State (dropdown built from the State table)</legend>
+    {{ form.state }}
+  </fieldset>
+
+  <fieldset>
+    <legend>Has a feature of type (checkboxes built from the database)</legend>
+    {% for checkbox in form.features %}
+      <label>{{ checkbox.tag }} {{ checkbox.choice_label }}</label>
+    {% empty %}
+      No feature types in the database yet.
+    {% endfor %}
+  </fieldset>
+
+  <button type="submit">Run report</button>
+  <a href="{% url 'park_report' %}">Clear filters</a>
+</form>
+
+<details>
+  <summary>Show the SQL behind this report</summary>
+  <pre>{{ report_sql|default:"(fix the errors above to build the query)" }}</pre>
+</details>
+<details>
+  <summary>Show the Python that builds the dropdown and checkboxes</summary>
+  <pre>state = forms.ModelChoiceField(queryset=State.objects.all(), ...)      # dropdown
+self.fields["features"].choices = [(ft, ft) for ft in
+    ParkFeature.objects.values_list("feature_type", flat=True).distinct()]  # checkboxes</pre>
+</details>
+
+{% if show_results %}
+<h2>Results</h2>
+<p>Generated at {{ generated_at }}: {{ parks|length }} park(s) match.</p>
+<table>
+  <thead>
+    <tr><th>Code</th><th>Park</th><th>Established</th><th>Entrance fee</th><th>Size (acres)</th><th>States</th></tr>
+  </thead>
+  <tbody>
+    {% for park in parks %}
+    <tr>
+      <td>{{ park.park_id }}</td>
+      <td><a href="{% url 'park_detail' park.pk %}">{{ park.name }}</a></td>
+      <td>{{ park.established|date:"Y-m-d"|default:"" }}</td>
+      <td>{% if park.entrance_fee is not None %}${{ park.entrance_fee }}{% endif %}</td>
+      <td>{{ park.size|default_if_none:"" }}</td>
+      <td>{% for s in park.states.all %}{{ s.abbrev }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No parks match these filters.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
